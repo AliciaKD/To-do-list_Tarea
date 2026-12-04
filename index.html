@@ -1,0 +1,77 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis tareas</title>
+  <meta name="description" content="Una lista de tareas sencilla: agrega, marca y organiza tus pendientes.">
+
+  <!-- Ícono de la pestaña (una palomita) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d9482b'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ===== AQUÍ VA EL CÓDIGO DE POSTHOG (lo pegamos en el último paso) ===== -->
+
+</head>
+<body>
+<main class="wrap">
+
+  <!-- Encabezado: título, fecha y porcentaje -->
+  <header class="top">
+    <div>
+      <h1>Mis tareas</h1>
+      <div class="date" id="fecha"></div>
+    </div>
+    <div class="prog" aria-live="polite"><b id="porcentaje">0%</b>completado</div>
+  </header>
+
+  <section class="card">
+
+    <!-- Formulario para agregar una tarea -->
+    <form class="add" id="formAgregar" autocomplete="off">
+      <label for="nuevaTarea" class="sr">Nueva tarea</label>
+      <input id="nuevaTarea" maxlength="140" placeholder="Escribe una nueva tarea…">
+      <button class="btn" type="submit" aria-label="Agregar tarea">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+        <span class="addTxt">Agregar</span>
+      </button>
+    </form>
+
+    <!-- Filtros -->
+    <nav class="filters" aria-label="Filtrar tareas">
+      <button class="chip" data-filtro="todas" aria-pressed="true">Todas <span id="cTodas">0</span></button>
+      <button class="chip" data-filtro="pendientes" aria-pressed="false">Pendientes <span id="cPendientes">0</span></button>
+      <button class="chip" data-filtro="completadas" aria-pressed="false">Completadas <span id="cCompletadas">0</span></button>
+    </nav>
+
+    <!-- Aquí JavaScript dibuja las tareas -->
+    <ul class="list" id="lista"></ul>
+
+    <!-- Mensaje cuando no hay tareas -->
+    <div class="empty" id="vacio" hidden></div>
+
+    <!-- Pie: contador y botón para borrar completadas -->
+    <footer class="foot">
+      <span id="pendientesTexto">0 tareas pendientes</span>
+      <button class="link" id="borrarCompletadas">Borrar completadas</button>
+    </footer>
+  </section>
+
+  <p class="hint">Toca el lápiz o haz doble clic en una tarea para editarla.<br>Tus tareas se guardan en este dispositivo.</p>
+</main>
+
+<!-- Aviso para deshacer -->
+<div class="toast" id="aviso" role="status">
+  <span id="avisoTexto"></span>
+  <button id="deshacer">Deshacer</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
