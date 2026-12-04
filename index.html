@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mis tareas</title>
-  <meta name="description" content="Una lista de tareas sencilla: agrega, marca y organiza tus pendientes.">
+  <meta name="description" content="Una lista de tareas sencilla: agrega, organiza por importancia y fecha, y divide en subtareas.">
 
   <!-- Ícono de la pestaña (una palomita) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d9482b'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -43,12 +43,21 @@
       </button>
     </form>
 
-    <!-- Filtros -->
-    <nav class="filters" aria-label="Filtrar tareas">
-      <button class="chip" data-filtro="todas" aria-pressed="true">Todas <span id="cTodas">0</span></button>
-      <button class="chip" data-filtro="pendientes" aria-pressed="false">Pendientes <span id="cPendientes">0</span></button>
-      <button class="chip" data-filtro="completadas" aria-pressed="false">Completadas <span id="cCompletadas">0</span></button>
-    </nav>
+    <!-- Filtros y orden -->
+    <div class="tools">
+      <nav class="filters" aria-label="Filtrar tareas">
+        <button class="chip" data-filtro="todas" aria-pressed="true">Todas <span id="cTodas">0</span></button>
+        <button class="chip" data-filtro="pendientes" aria-pressed="false">Pendientes <span id="cPendientes">0</span></button>
+        <button class="chip" data-filtro="completadas" aria-pressed="false">Completadas <span id="cCompletadas">0</span></button>
+      </nav>
+      <label class="orden">Ordenar
+        <select id="orden">
+          <option value="recientes">Más recientes</option>
+          <option value="fecha">Fecha de entrega</option>
+          <option value="importancia">Importancia</option>
+        </select>
+      </label>
+    </div>
 
     <!-- Aquí JavaScript dibuja las tareas -->
     <ul class="list" id="lista"></ul>
@@ -63,8 +72,61 @@
     </footer>
   </section>
 
-  <p class="hint">Toca el lápiz o haz doble clic en una tarea para editarla.<br>Tus tareas se guardan en este dispositivo.</p>
+  <p class="hint">Toca una tarea para agregarle descripción, subtareas, importancia o fecha de entrega.<br>Tus tareas se guardan en este dispositivo.</p>
 </main>
+
+<!-- ===== Panel de detalles de una tarea ===== -->
+<dialog id="panel" aria-labelledby="panelTitulo">
+  <div class="panel">
+    <div class="pHead">
+      <h2 id="panelTitulo">Detalles de la tarea</h2>
+      <button class="ico" id="cerrarPanel" aria-label="Cerrar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+
+    <label class="campo">Tarea
+      <input id="pTexto" maxlength="140">
+    </label>
+
+    <label class="campo">Descripción
+      <textarea id="pDesc" rows="3" maxlength="1000" placeholder="Agrega notas o detalles (opcional)"></textarea>
+    </label>
+
+    <fieldset class="campo">
+      <legend>Importancia</legend>
+      <div class="seg" id="pPrioridad">
+        <label><input type="radio" name="prioridad" value=""><span>Ninguna</span></label>
+        <label><input type="radio" name="prioridad" value="baja"><span><i class="dot baja"></i>Baja</span></label>
+        <label><input type="radio" name="prioridad" value="media"><span><i class="dot media"></i>Media</span></label>
+        <label><input type="radio" name="prioridad" value="alta"><span><i class="dot alta"></i>Alta</span></label>
+      </div>
+    </fieldset>
+
+    <div class="campo">
+      <label for="pFecha">Fecha de entrega</label>
+      <div class="fila">
+        <input type="date" id="pFecha">
+        <button class="link" id="quitarFecha" type="button">Quitar fecha</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <div class="subHead"><span>Subtareas</span><span id="pSubProg"></span></div>
+      <ul class="subs" id="pSubs"></ul>
+      <div class="fila">
+        <label for="pNuevaSub" class="sr">Nueva subtarea</label>
+        <input id="pNuevaSub" maxlength="140" placeholder="Agregar subtarea…">
+        <button class="btn chico" id="agregarSub" type="button">Agregar</button>
+      </div>
+    </div>
+
+    <div class="pFoot">
+      <button class="link peligro" id="eliminarTarea" type="button">Eliminar tarea</button>
+      <button class="btn" id="listo" type="button">Listo</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- Aviso para deshacer -->
 <div class="toast" id="aviso" role="status">
