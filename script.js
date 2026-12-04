@@ -16,6 +16,11 @@ const limpiar = (texto) => String(texto).replace(/[&<>"']/g, (c) =>
 // Crea un id único para cada tarea
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+// Manda un evento a PostHog (si PostHog no está conectado, no hace nada)
+function registrar(evento, datos = {}) {
+  try { if (window.posthog && window.posthog.capture) window.posthog.capture(evento, datos); } catch (e) {}
+}
+
 // Niveles de importancia (orden: 0 = la más importante)
 const IMPORTANCIA = {
   alta:  { nombre: 'Alta',  orden: 0 },
@@ -30,7 +35,8 @@ let filtro = 'todas';      // 'todas' | 'pendientes' | 'completadas'
 let orden = 'recientes';   // 'recientes' | 'fecha' | 'importancia'
 let abierta = null;        // id de la tarea abierta en el panel
 let respaldo = null;       // lo último que se borró (para "Deshacer")
-let recien = null;         // id de la tarea recién agregada (para animarla)
+let recien = null;
+let descAlAbrir = '';       // descripción al abrir el panel (para saber si cambió)         // id de la tarea recién agregada (para animarla)
 let temporizador;
 
 // Completa los datos que falten (por ejemplo, tareas guardadas con la versión anterior)
@@ -207,10 +213,12 @@ function abrirPanel(id) {
   abierta = id;
   $('#pTexto').value = t.texto;
   $('#pDesc').value = t.desc;
+  descAlAbrir = t.desc;
   $('#pFecha').value = t.fecha;
   document.querySelectorAll('input[name=prioridad]').forEach((r) => { r.checked = r.value === t.prioridad; });
   $('#pNuevaSub').value = '';
   dibujarSubtareas();
+  registrar('detalles_abiertos');
   if (panel.showModal) panel.showModal(); else panel.setAttribute('open', '');
   $('#pTexto').focus();
 }
@@ -219,8 +227,10 @@ function cerrarPanel() {
   if (panel.close) panel.close(); else { panel.removeAttribute('open'); alCerrar(); }
 }
 
-// Al cerrar: si dejó el título vacío, se queda el anterior
+// Al cerrar el panel se vuelve a dibujar la lista
 function alCerrar() {
+  const t = buscar(abierta);
+  if (t && t.desc !== descAlAbrir && t.desc.trim()) registrar('descripcion_agregada');
   abierta = null;
   dibujar();
 }
@@ -244,6 +254,7 @@ function agregarSubtarea() {
   const texto = campo.value.trim();
   if (!t || !texto) { campo.focus(); return; }
   t.subtareas.push({ id: nuevoId(), texto, hecha: false });
+  registrar('subtarea_agregada');
   campo.value = '';
   dibujarSubtareas();
   guardar();
@@ -264,6 +275,7 @@ function agregar(texto) {
   const nueva = normalizar({ texto });
   tareas.push(nueva);
   recien = nueva.id;
+  registrar('tarea_agregada', { total_tareas: tareas.length });
   if (filtro === 'completadas') filtro = 'todas';
   dibujar();
 }
@@ -272,6 +284,7 @@ function eliminar(id) {
   const i = tareas.findIndex((t) => t.id === id);
   if (i < 0) return;
   const [tarea] = tareas.splice(i, 1);
+  registrar('tarea_eliminada');
   dibujar();
   avisar('Tarea eliminada', { tipo: 'una', tarea, i });
 }
@@ -300,11 +313,16 @@ document.querySelector('.filters').addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
   filtro = chip.dataset.filtro;
+  registrar('filtro_cambiado', { filtro });
   dibujar();
 });
 
 // Orden
-$('#orden').addEventListener('change', (e) => { orden = e.target.value; dibujar(); });
+$('#orden').addEventListener('change', (e) => {
+  orden = e.target.value;
+  registrar('orden_cambiado', { orden });
+  dibujar();
+});
 
 const lista = $('#lista');
 
@@ -312,7 +330,11 @@ const lista = $('#lista');
 lista.addEventListener('change', (e) => {
   if (!e.target.classList.contains('check')) return;
   const tarea = buscar(e.target.closest('.item').dataset.id);
-  if (tarea) { tarea.hecha = e.target.checked; dibujar(); }
+  if (tarea) {
+    tarea.hecha = e.target.checked;
+    registrar(tarea.hecha ? 'tarea_completada' : 'tarea_desmarcada');
+    dibujar();
+  }
 });
 
 // Tocar una tarea abre sus detalles
@@ -326,6 +348,7 @@ $('#borrarCompletadas').addEventListener('click', () => {
   const borradas = tareas.map((tarea, i) => ({ tarea, i })).filter((x) => x.tarea.hecha);
   if (!borradas.length) return;
   tareas = tareas.filter((t) => !t.hecha);
+  registrar('completadas_borradas', { cantidad: borradas.length });
   dibujar();
   avisar(borradas.length === 1 ? '1 tarea borrada' : borradas.length + ' tareas borradas', { tipo: 'varias', borradas });
 });
@@ -336,6 +359,7 @@ $('#deshacer').addEventListener('click', () => {
   if (respaldo.tipo === 'una') tareas.splice(respaldo.i, 0, respaldo.tarea);
   else respaldo.borradas.forEach((x) => tareas.splice(x.i, 0, x.tarea));
   respaldo = null;
+  registrar('deshacer_usado');
   $('#aviso').classList.remove('show');
   dibujar();
 });
@@ -355,12 +379,12 @@ $('#pDesc').addEventListener('input', (e) => {
 
 $('#pPrioridad').addEventListener('change', (e) => {
   const t = buscar(abierta);
-  if (t) { t.prioridad = e.target.value; guardar(); }
+  if (t) { t.prioridad = e.target.value; registrar('importancia_asignada', { importancia: t.prioridad || 'ninguna' }); guardar(); }
 });
 
 $('#pFecha').addEventListener('change', (e) => {
   const t = buscar(abierta);
-  if (t) { t.fecha = e.target.value; guardar(); }
+  if (t) { t.fecha = e.target.value; if (t.fecha) registrar('fecha_asignada'); guardar(); }
 });
 
 $('#quitarFecha').addEventListener('click', () => {

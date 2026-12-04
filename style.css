@@ -1,13 +1,15 @@
 /* ===== Colores (cambian solos entre modo claro y oscuro) ===== */
 :root {
   color-scheme: light dark;
-  --fondo:   light-dark(#f3f1ec, #141312);
-  --tarjeta: light-dark(#ffffff, #1f1d1b);
-  --texto:   light-dark(#1d1b19, #f1eee9);
-  --suave:   light-dark(#6b665f, #a59f96);
-  --linea:   light-dark(#e6e2da, #34302c);
-  --acento:  light-dark(#d9482b, #ff7a5c);
-  --sobreAcento: light-dark(#ffffff, #1d1b19);
+  --fondo:   light-dark(#edf5f5, #0f1616);
+  --tarjeta: light-dark(#ffffff, #172020);
+  --texto:   light-dark(#132222, #e9f3f3);
+  --suave:   light-dark(#566868, #9bb0b0);
+  --linea:   light-dark(#d8e6e6, #263434);
+  --acento:  light-dark(#14b8b8, #3fd6d6);   /* aqua: botones, casillas, bordes */
+  --sobreAcento: #06302f;                     /* texto encima del aqua */
+  --acentoTx: light-dark(#0a7375, #5fe0e0);  /* aqua oscuro para textos (se lee mejor) */
+  --avisoAcento: light-dark(#5fe0e0, #0a7375); /* "Deshacer" sobre el aviso */
 
   /* Colores de importancia: texto y fondo */
   --altaTx:  light-dark(#b3311a, #ff9a82);  --altaBg:  light-dark(#fde6e0, #3a1e18);
@@ -72,7 +74,7 @@ input:not([type]):focus, input[type=date]:focus, textarea:focus, select:focus { 
 .tag.alta  { color: var(--altaTx);  background: var(--altaBg);  border-color: transparent; font-weight: 600; }
 .tag.media { color: var(--mediaTx); background: var(--mediaBg); border-color: transparent; font-weight: 600; }
 .tag.baja  { color: var(--bajaTx);  background: var(--bajaBg);  border-color: transparent; font-weight: 600; }
-.tag.vencida { color: var(--acento); border-color: var(--acento); font-weight: 600; }
+.tag.vencida { color: var(--altaTx); border-color: var(--altaTx); font-weight: 600; }
 .tag.hoy { color: var(--texto); border-color: var(--texto); font-weight: 600; }
 .done .tag { opacity: .6; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -84,7 +86,7 @@ input:not([type]):focus, input[type=date]:focus, textarea:focus, select:focus { 
 
 /* ===== Pie ===== */
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--linea); flex-wrap: wrap; font-size: 14px; color: var(--suave); }
-.link { height: 44px; border: 0; background: transparent; color: var(--acento); font-weight: 700; cursor: pointer; padding: 0 6px; font-size: 14px; }
+.link { height: 44px; border: 0; background: transparent; color: var(--acentoTx); font-weight: 700; cursor: pointer; padding: 0 6px; font-size: 14px; }
 .link:disabled { color: var(--suave); opacity: .5; cursor: default; }
 .hint { margin-top: 14px; font-size: 13px; color: var(--suave); text-align: center; }
 .ico { flex: none; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; display: grid; place-content: center; cursor: pointer; color: var(--suave); }
@@ -92,7 +94,7 @@ input:not([type]):focus, input[type=date]:focus, textarea:focus, select:focus { 
 
 /* ===== Panel de detalles ===== */
 dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--linea); border-radius: 18px; background: var(--tarjeta); color: var(--texto); box-shadow: 0 24px 60px -20px rgba(0,0,0,.5); }
-dialog::backdrop { background: rgba(20, 18, 16, .5); }
+dialog::backdrop { background: rgba(8, 24, 24, .5); }
 .panel { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 20px; }
 .pHead { display: flex; justify-content: space-between; align-items: center; margin: -6px -8px -6px 0; }
 .pHead h2 { margin: 0; font-size: 20px; }
@@ -123,12 +125,12 @@ input[type=date] { height: 44px; padding: 0 10px; }
 .sub input.subTxt:focus { background: var(--fondo); }
 .sub.hecha input.subTxt { color: var(--suave); text-decoration: line-through; }
 .pFoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid var(--linea); }
-.peligro { padding: 0; }
+.peligro { padding: 0; color: var(--altaTx); }
 
 /* ===== Aviso "Deshacer" ===== */
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 160%); background: var(--texto); color: var(--tarjeta); border-radius: 12px; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 10px; font-size: 15px; transition: transform .2s; max-width: calc(100% - 32px); z-index: 10; }
 .toast.show { transform: translate(-50%, 0); }
-.toast button { height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--acento); font-weight: 700; cursor: pointer; padding: 0 12px; }
+.toast button { height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--avisoAcento); font-weight: 700; cursor: pointer; padding: 0 12px; }
 
 /* ===== Celulares ===== */
 @media (max-width: 600px) {

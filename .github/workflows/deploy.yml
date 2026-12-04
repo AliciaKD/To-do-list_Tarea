@@ -1,0 +1,51 @@
+# =====================================================
+#  Publica la app en GitHub Pages cada vez que haces "git push".
+#  Antes de publicar, saca la llave de PostHog de los Secrets
+#  (la "caja fuerte" de GitHub) y la pone en index.html.
+#  Así la llave nunca queda escrita en tu código.
+# =====================================================
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]     # se ejecuta en cada push a main
+  workflow_dispatch:     # y también con un botón manual en la pestaña Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Poner la llave de PostHog
+        env:
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+        run: |
+          sed -i "s|__POSTHOG_KEY__|${POSTHOG_KEY}|g" index.html
+          sed -i "s|__POSTHOG_HOST__|${POSTHOG_HOST:-https://us.i.posthog.com}|g" index.html
+
+      - name: Preparar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar la página
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4
